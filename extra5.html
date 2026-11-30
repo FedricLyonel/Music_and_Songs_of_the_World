@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUEEN</title>
+<style>
+:root {
+  /* Paleta Black, Off White, Gold */
+  --off-white: #faf8f2;
+  --off-white-suave: #efeae0;
+  --black: #0b0b0d;
+  --black-suave: #16161a;
+  --black-claro: #27272e;
+  --gold: #d4af37;
+  --gold-claro: #f3d674;
+  --gold-oscuro: #9e7b14;
+
+  /* Imágenes web */
+  --img-extra4-desktop: url("aImagen77.jpg");
+  --img-extra4-movil: url("aImagen77.jpg");
+  --img-extra4: var(--img-extra4-desktop);
+
+  --gal-1: url("aImagen80.png");
+  --gal-2: url("aImagen78.jpg");
+  --gal-3: url("aImagen81.png");
+  --gal-4: url("aImagen79.jpg");
+  --gal-5: url("aImagen82.png");
+  --gal-6: url("aImagen83.jpg");
+
+  --cancion-1: url("aImagen84.jpg");
+  --cancion-2: url("aImagen85.jpg");
+  --cancion-3: url("aImagen87.png");
+  --cancion-4: url("aImagen86.jpg");
+  --cancion-5: url("aImagen88.png");
+
+  --fuente: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive, sans-serif;
+  --borde: 3px solid var(--black);
+  --sombra: 0 8px 20px rgba(11, 11, 13, 0.16);
+  --sombra-hover: 0 14px 28px rgba(11, 11, 13, 0.24);
+  --grad-black: linear-gradient(145deg, var(--black-claro) 0%, var(--black-suave) 52%, var(--black) 100%);
+  --grad-gold: linear-gradient(135deg, var(--gold-claro) 0%, var(--gold) 55%, var(--gold-oscuro) 100%);
+  --ease: cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  font-family: var(--fuente);
+  color: var(--black);
+  background:
+    radial-gradient(circle at 12% 28%, rgba(212, 175, 55, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 88% 72%, rgba(11, 11, 13, 0.1) 0%, transparent 45%),
+    linear-gradient(180deg, var(--off-white) 0%, var(--off-white-suave) 100%);
+  overflow-x: hidden;
+}
+
+/* Cabecera fija */
+.cabecera-fija {
+  position: fixed;
+  inset: 0 0 auto 0;
+  background-color: var(--off-white);
+  border-bottom: var(--borde);
+  padding: 14px 22px;
+  z-index: 1000;
+  box-shadow: 0 6px 18px rgba(11, 11, 13, 0.18);
+}
+
+.navbar-arriba {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  transition: opacity 0.35s ease;
+}
+
+.barra-superior {
+  width: 100%;
+  height: 32px;
+  background: var(--grad-black);
+  border: 2.5px solid var(--black);
+  overflow: hidden;
+  animation: aparecerSuave 1.2s ease 0.12s both;
+}
+
+.franja-titulo,
+.franja-titulo-compacto {
+  background: var(--grad-gold);
+  border: var(--borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.franja-titulo {
+  width: 100%;
+  height: 82px;
+  padding: 8px 20px;
+  animation: aparecerTitulo 1.4s ease 0.35s both;
+}
+
+.franja-titulo-compacto {
+  flex: 1;
+  height: 96px;
+  padding: 8px 18px;
+}
+
+.franja-titulo h1,
+.franja-titulo-compacto span {
+  font-size: clamp(1.55rem, 3.8vw, 3.2rem);
+  font-weight: bold;
+  color: var(--black);
+  text-shadow: 2px 2px 0 var(--off-white);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  text-align: center;
+}
+
+.franja-titulo h1 { animation: latidoSuave 5.5s ease-in-out infinite 1.8s; }
+
+.barra-inferior {
+  width: 100%;
+  height: 22px;
+  background-color: var(--off-white-suave);
+  border: 2.5px solid var(--black);
+  overflow: hidden;
+  animation: aparecerSuave 1.2s ease 0.55s both;
+}
+
+.contenedor-discos-arriba {
+  width: 100%;
+  max-height: 205px;
+  margin-top: 8px;
+}
+
+.navbar-scroll {
+  display: none;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+body.modo-compacto .navbar-arriba { display: none; }
+body.modo-compacto .navbar-scroll { display: flex; }
+
+/* Menú y discos del navbar */
+.fila-menu-discos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  padding: 10px 8px 8px;
+}
+
+.btn-menu {
+  width: clamp(58px, 12vw, 96px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  background: var(--grad-black);
+  border: var(--borde);
+  position: relative;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(11, 11, 13, 0.24);
+  transition: transform 0.45s var(--ease), box-shadow 0.45s ease;
+}
+
+.btn-menu::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 3px double var(--gold);
+  pointer-events: none;
+}
+
+.btn-menu:hover {
+  z-index: 9999;
+  transform: translateY(-14px) scale(1.08);
+  box-shadow: 0 14px 28px rgba(212, 175, 55, 0.35);
+}
+
+.etiqueta-menu {
+  background-color: var(--gold);
+  color: var(--black);
+  font-weight: bold;
+  border: 2px solid var(--black);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.25);
+  font-size: clamp(0.62rem, 1.15vw, 0.92rem);
+  padding: clamp(2px, 0.4vw, 5px) clamp(5px, 0.9vw, 12px);
+  transform: rotate(-38deg);
+  user-select: none;
+  line-height: 1.1;
+}
+
+.lista-discos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+  flex-wrap: nowrap;
+}
+
+.tarjeta-disco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  transition: transform 0.45s var(--ease);
+}
+
+.tarjeta-disco:nth-child(1) { z-index: 8; --disco: #ff006e; --delay: 0.08s; }
+.tarjeta-disco:nth-child(2) { z-index: 7; --disco: #ffbe0b; --delay: 0.16s; }
+.tarjeta-disco:nth-child(3) { z-index: 6; --disco: #00f5d4; --delay: 0.24s; }
+.tarjeta-disco:nth-child(4) { z-index: 5; --disco: #3a86ff; --delay: 0.32s; }
+.tarjeta-disco:nth-child(5) { z-index: 4; --disco: #b5179e; --delay: 0.4s; }
+
+.contenedor-discos-arriba .btn-menu { animation: aparecerSubiendoDisco 1.2s var(--ease) 0.65s both; }
+.contenedor-discos-arriba .tarjeta-disco { animation: aparecerSubiendoDisco 1.25s var(--ease) calc(0.75s + var(--delay)) both; }
+
+.tarjeta-disco:hover {
+  z-index: 9999;
+  transform: translateY(-18px) scale(1.12);
+}
+
+.disco {
+  width: clamp(50px, 10vw, 112px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--off-white) 0%, var(--off-white) 9%, var(--black) 10%, transparent 11%),
+    radial-gradient(circle, var(--disco) 11%, color-mix(in srgb, var(--disco) 70%, #000) 31%, #09090f 32%),
+    repeating-radial-gradient(
+      circle,
+      color-mix(in srgb, var(--disco) 16%, #0d0d14) 0,
+      color-mix(in srgb, var(--disco) 24%, #181526) 3px,
+      color-mix(in srgb, var(--disco) 10%, #08080e) 6px
+    );
+  border: 2px solid var(--off-white);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.45s ease;
+}
+
+.tarjeta-disco:hover .disco { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.75); }
+
+.etiqueta-disco {
+  background-color: var(--off-white);
+  color: var(--black);
+  border: 2px solid var(--black);
+  font-weight: bold;
+  font-size: clamp(0.58rem, 0.9vw, 0.85rem);
+  padding: 3px clamp(4px, 0.8vw, 12px);
+  text-decoration: none;
+  text-align: center;
+  min-width: clamp(44px, 7vw, 84px);
+  box-shadow: 0 3px 8px rgba(11, 11, 13, 0.14);
+  transition: background-color 0.3s ease;
+}
+
+.tarjeta-disco:hover .etiqueta-disco { background-color: var(--gold); }
+
+.drawer-discos {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 100%;
+  padding: 14px 22px 12px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.drawer-discos.abierto { display: block; }
+.drawer-discos.abierto .btn-menu { animation: aparecerSubiendoDisco 0.75s var(--ease) both; }
+.drawer-discos.abierto .tarjeta-disco { animation: aparecerSubiendoDisco 0.8s var(--ease) calc(0.08s + var(--delay)) both; }
+.drawer-discos .btn-menu,
+.drawer-discos .tarjeta-disco { pointer-events: auto; }
+
+/* Contenido principal */
+.espaciador-cabecera { width: 100%; flex-shrink: 0; }
+
+.contenido-pagina {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 64px 28px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+/* Bloque principal: Imagen 1:1 + Marquee + Recuadro Texto */
+.bloque-principal-extra4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.columna-imagen-marquee {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  animation: aparecerSuave 1s var(--ease) both;
+}
+
+.marco-imagen-1x1 {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--img-extra4) center / cover no-repeat, var(--grad-gold);
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+}
+
+.marco-imagen-1x1:hover,
+.tarjeta-colapsable:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-hover);
+}
+
+.caja-marquee {
+  width: 100%;
+  background: var(--grad-black);
+  border: var(--borde);
+  border-left: 8px solid var(--gold);
+  padding: 16px 0;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.pista-marquee {
+  display: flex;
+  width: max-content;
+  animation: desplazarMarquee 42s linear infinite;
+}
+
+.pista-marquee:hover { animation-play-state: paused; }
+
+.grupo-frases {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-right: 40px;
+  flex-shrink: 0;
+}
+
+.frase-extra4 {
+  color: var(--gold-claro);
+  font-size: clamp(0.92rem, 1.25vw, 1.1rem);
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  text-shadow: 2px 2px 0 var(--black);
+  white-space: nowrap;
+}
+
+.recuadro-texto-extra4 {
+  width: 100%;
+  min-width: 0;
+  background-color: var(--off-white);
+  border: var(--borde);
+  border-left: 8px solid var(--gold);
+  padding: clamp(22px, 3vw, 34px);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: aparecerSuave 1.1s var(--ease) 0.15s both;
+}
+
+.titulo-recuadro-texto {
+  color: var(--black);
+  font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding-bottom: 10px;
+  border-bottom: 2.5px solid var(--gold);
+}
+
+.contenido-recuadro-texto {
+  font-size: clamp(0.95rem, 1.25vw, 1.1rem);
+  line-height: 1.72;
+}
+
+/* 6 imágenes con colapsar (3 por fila en PC, 2 por fila en celular) */
+.galeria-colapsable {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+  width: 100%;
+}
+
+.tarjeta-colapsable {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--off-white);
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+}
+
+.imagen-galeria {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--img, none) center / cover no-repeat, var(--grad-gold);
+}
+
+.btn-colapsar {
+  width: 100%;
+  background: var(--grad-black);
+  color: var(--gold);
+  border: none;
+  border-top: var(--borde);
+  padding: 13px 16px;
+  font-family: var(--fuente);
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  text-shadow: 1.5px 1.5px 0 var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.btn-colapsar:hover,
+.tarjeta-colapsable.abierto .btn-colapsar {
+  background: var(--grad-gold);
+  color: var(--black);
+  text-shadow: 1px 1px 0 var(--off-white);
+}
+
+.panel-colapsar {
+  display: none;
+  padding: 16px 18px;
+  border-top: 2.5px solid var(--black);
+  font-size: clamp(0.85rem, 1.1vw, 0.98rem);
+  line-height: 1.6;
+}
+
+.panel-colapsar strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--black);
+}
+
+.tarjeta-colapsable.abierto .panel-colapsar {
+  display: block;
+  animation: desplegarAcordeon 0.6s var(--ease) both;
+}
+
+/* Sección CANCIONES */
+.seccion-canciones {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+.franja-canciones {
+  width: 100%;
+  background: var(--grad-black);
+  border: var(--borde);
+  padding: 18px 24px;
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.franja-canciones h2 {
+  color: var(--gold);
+  font-size: clamp(1.4rem, 3vw, 2.5rem);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 2.5px 2.5px 0 var(--black);
+}
+
+.estanteria-canciones {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  padding-top: 16px;
+}
+
+.item-cancion {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-left: -26px;
+  transition: transform 0.42s var(--ease);
+}
+
+.item-cancion:first-child { margin-left: 0; }
+.item-cancion:nth-child(1) { z-index: 1; }
+.item-cancion:nth-child(2) { z-index: 2; }
+.item-cancion:nth-child(3) { z-index: 3; }
+.item-cancion:nth-child(4) { z-index: 4; }
+.item-cancion:nth-child(5) { z-index: 5; }
+
+.item-cancion:hover {
+  z-index: 50;
+  transform: translateY(-18px) scale(1.06);
+}
+
+.disco-cancion {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--off-white) 0%, var(--off-white) 7%, var(--black) 8%, transparent 9%),
+    repeating-radial-gradient(circle, rgba(16, 16, 20, 0.78) 0, rgba(31, 31, 38, 0.72) 3px, rgba(7, 7, 9, 0.86) 6px),
+    var(--img, none) center / cover no-repeat,
+    var(--grad-gold);
+  border: 3px solid var(--off-white);
+  box-shadow: 0 8px 20px rgba(11, 11, 13, 0.28);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.disco-cancion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--img, none) center / cover no-repeat;
+  -webkit-mask: radial-gradient(circle, transparent 0 8.5%, #000 9.5% 30%, transparent 31% 100%);
+          mask: radial-gradient(circle, transparent 0 8.5%, #000 9.5% 30%, transparent 31% 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.disco-cancion > * {
+  position: relative;
+  z-index: 1;
+}
+
+.item-cancion:hover .disco-cancion {
+  border-color: var(--gold);
+  box-shadow: 0 16px 32px rgba(212, 175, 55, 0.42);
+}
+
+.franja-numero-cancion {
+  background: var(--grad-gold);
+  color: var(--black);
+  border: 2.5px solid var(--black);
+  padding: 5px 14px;
+  font-size: clamp(0.8rem, 1.3vw, 1.15rem);
+  font-weight: bold;
+  transform: rotate(-16deg);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.etiqueta-descripcion-cancion {
+  background-color: var(--off-white);
+  color: var(--black);
+  border: 2.5px solid var(--black);
+  border-bottom: 5px solid var(--gold-oscuro);
+  padding: 6px 10px;
+  width: 92%;
+  text-align: center;
+  font-size: clamp(0.72rem, 1.05vw, 0.95rem);
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(11, 11, 13, 0.14);
+  transition: background-color 0.25s ease;
+}
+
+.item-cancion:hover .etiqueta-descripcion-cancion { background-color: var(--gold); }
+
+/* Modal giratorio 3D */
+.overlay-album {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 13, 0.86);
+  backdrop-filter: blur(4px);
+  z-index: 2500;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 76px 20px 28px;
+}
+
+.overlay-album.abierto {
+  display: flex;
+  animation: aparecerSuave 0.45s var(--ease) both;
+}
+
+.btn-volver-extra1 {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 2600;
+  background: var(--grad-gold);
+  color: var(--black);
+  border: 2.5px solid var(--black);
+  padding: 10px 20px;
+  font-family: var(--fuente);
+  font-size: 0.95rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 1.5px 1.5px 0 var(--off-white);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.btn-volver-extra1:hover { transform: translateY(-3px) scale(1.04); }
+
+.escena-flip {
+  width: min(92vw, 390px);
+  aspect-ratio: 1 / 1;
+  perspective: 1100px;
+  cursor: pointer;
+}
+
+.tarjeta-flip {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.75s var(--ease);
+}
+
+.escena-flip.volteada .tarjeta-flip { transform: rotateY(180deg); }
+
+.cara-flip {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border: 3px solid var(--off-white);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.cara-frente {
+  background: var(--img, none) center / cover no-repeat, var(--grad-black);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px;
+}
+
+.pista-girar {
+  background-color: var(--gold);
+  color: var(--black);
+  border: 2px solid var(--black);
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+
+.cara-dorso {
+  background-color: var(--off-white);
+  transform: rotateY(180deg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.cara-dorso h3 {
+  color: var(--black);
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  text-transform: uppercase;
+}
+
+.cara-dorso p {
+  font-size: clamp(0.9rem, 1.25vw, 1.05rem);
+  line-height: 1.6;
+}
+
+.titulo-album-modal {
+  background: var(--grad-black);
+  color: var(--gold);
+  border: 2.5px solid var(--off-white);
+  padding: 10px 26px;
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-shadow: 2px 2px 0 var(--black);
+}
+
+/* Disco + 5 Datos curiosos */
+.seccion-curiosidades {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  width: 100%;
+}
+
+.disco-oro {
+  width: clamp(145px, 20vw, 235px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--off-white) 0%, var(--off-white) 8%, var(--black) 9%, transparent 10%),
+    radial-gradient(circle, var(--gold-claro) 10%, var(--gold) 28%, var(--gold-oscuro) 35%, #2b2104 36%),
+    repeating-radial-gradient(circle, rgba(243, 214, 116, 0.28) 0, rgba(158, 123, 20, 0.35) 3px, rgba(43, 33, 4, 0.85) 6px);
+  border: var(--borde);
+  box-shadow: 0 10px 26px rgba(11, 11, 13, 0.22);
+  cursor: pointer;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s ease;
+}
+
+.disco-oro:hover {
+  transform: scale(1.06) rotate(12deg);
+  box-shadow: 0 16px 34px rgba(212, 175, 55, 0.38);
+}
+
+.caja-datos-curiosos {
+  flex: 1;
+  min-height: clamp(210px, 24vw, 265px);
+  background-color: var(--off-white);
+  border: var(--borde);
+  border-left: 8px solid var(--gold);
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.caja-datos-curiosos:hover { border-left-color: var(--black); }
+
+.encabezado-curioso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo-curiosos {
+  color: var(--black);
+  font-size: clamp(1.2rem, 2.3vw, 1.9rem);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.contador-curioso {
+  background: var(--grad-gold);
+  color: var(--black);
+  border: 2px solid var(--black);
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.slide-acordeon { display: none; }
+.slide-acordeon.activo { display: block; animation: abrirDerecha 0.95s var(--ease) forwards; }
+.slide-acordeon.cerrando { display: block; pointer-events: none; animation: cerrarIzquierda 0.72s ease-in forwards; }
+.slide-acordeon p { font-size: clamp(0.95rem, 1.35vw, 1.15rem); line-height: 1.7; }
+
+.pista-clic {
+  margin-top: 16px;
+  color: var(--black);
+  opacity: 0.92;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+/* Pie de página */
+.pie-pagina {
+  width: 100%;
+  background: var(--grad-black);
+  border-top: var(--borde);
+  padding: 28px 24px;
+  color: var(--off-white);
+  box-shadow: 0 -6px 18px rgba(11, 11, 13, 0.2);
+}
+
+.pie-contenido {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pie-titulo {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 var(--black);
+}
+
+.btn-ir-arriba {
+  background: var(--grad-gold);
+  color: var(--black);
+  border: 2.5px solid var(--black);
+  padding: 8px 18px;
+  font-family: var(--fuente);
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.btn-ir-arriba:hover { transform: translateY(-3px); }
+
+/* Celulares */
+@media (max-width: 820px) {
+  :root { --img-extra4: var(--img-extra4-movil); }
+
+  .cabecera-fija { padding: 12px 10px 10px; }
+  .barra-superior { height: 26px; }
+  .franja-titulo { height: 66px; padding: 6px 12px; }
+  .barra-inferior { height: 18px; }
+  .franja-titulo-compacto { height: 74px; padding: 6px 10px; }
+
+  .fila-menu-discos { justify-content: space-between; gap: 8px; padding: 6px 2px; }
+  .lista-discos { flex: 1; width: 100%; gap: 6px; justify-content: space-between; }
+  .btn-menu::before { inset: 5px; border-width: 2px; }
+  .drawer-discos { padding: 12px 10px 8px; }
+
+  .contenido-pagina {
+    max-width: 100%;
+    padding: 36px 10px 48px;
+    gap: 28px;
+  }
+
+  .bloque-principal-extra4 {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .columna-imagen-marquee { gap: 14px; }
+  .caja-marquee { padding: 14px 0; }
+  .recuadro-texto-extra4 { padding: 18px 16px; border-left-width: 6px; }
+
+  .galeria-colapsable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .btn-colapsar { padding: 10px 8px; font-size: 0.85rem; }
+  .panel-colapsar { padding: 12px 10px; font-size: 0.8rem; }
+
+  .estanteria-canciones { padding-top: 12px; }
+  .item-cancion { margin-left: -14px; gap: 8px; }
+  .franja-numero-cancion { padding: 3px 6px; font-size: 0.62rem; border-width: 2px; }
+  .etiqueta-descripcion-cancion { width: 100%; padding: 4px 2px; font-size: 0.52rem; letter-spacing: 0; }
+  .btn-volver-extra1 { top: 14px; right: 14px; padding: 8px 14px; font-size: 0.82rem; }
+
+  .seccion-curiosidades { gap: 14px; }
+  .disco-oro { width: 92px; }
+  .caja-datos-curiosos { min-height: 190px; padding: 16px; border-left-width: 6px; }
+
+  .pie-pagina { padding: 22px 12px; }
+  .pie-contenido { flex-direction: column; text-align: center; gap: 14px; }
+}
+
+@keyframes desplegarAcordeon {
+  from { opacity: 0; transform: translateY(-8px); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+
+@keyframes desplazarMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes aparecerSuave {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes aparecerTitulo {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes aparecerSubiendoDisco {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.88); }
+  55% { opacity: 1; transform: translateY(-10px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes latidoSuave {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  50% { transform: rotate(-1.5deg) scale(1.025); }
+}
+
+@keyframes cerrarIzquierda {
+  from { opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  to { opacity: 0; transform: translateX(-52px); clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes abrirDerecha {
+  from { opacity: 0; transform: translateX(-52px); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera-fija" id="cabeceraFija">
+  <div class="navbar-arriba" id="navbarArriba">
+    <div class="barra-superior" id="barraSuperior" aria-hidden="true"></div>
+    <div class="franja-titulo" id="franjaTitulo"><h1>Music and Songs of the World</h1></div>
+    <div class="barra-inferior" id="barraInferior" aria-hidden="true"></div>
+    <div class="contenedor-discos-arriba" id="contenedorDiscosArriba"></div>
+  </div>
+
+  <div class="navbar-scroll" id="navbarScroll">
+    <button type="button" class="btn-menu" data-toggle-menu aria-label="Abrir o cerrar menú de discos">
+      <span class="etiqueta-menu">MENÚ</span>
+    </button>
+    <div class="franja-titulo-compacto"><span>QUEEN</span></div>
+  </div>
+
+  <nav class="drawer-discos" id="drawerDiscos" aria-label="Menú desplegable de discos"></nav>
+</header>
+
+<div class="espaciador-cabecera" id="espaciadorCabecera"></div>
+
+<main class="contenido-pagina">
+  <h2><center>"QUE SERIA EL ROCK SIN TI FREDDY MERCURY..."</center></h2>
+  <section class="bloque-principal-extra4" aria-label="Imagen 1:1, marquee y recuadro de texto">
+    <div class="columna-imagen-marquee">
+      <div class="marco-imagen-1x1" role="img" aria-label="Imagen 1:1 de Extra 4"></div>
+
+      <div class="caja-marquee" aria-label="Frases en movimiento">
+        <div class="pista-marquee" id="pistaMarquee"></div>
+      </div>
+    </div>
+
+    <aside class="recuadro-texto-extra4" aria-label="Recuadro de texto">
+      <h2 class="titulo-recuadro-texto">Breve resumen de su historia</h2>
+      <p class="contenido-recuadro-texto">
+        Queen es una banda británica de rock formada en Londres en 1970 e integrada originalmente por Freddie Mercury (voz y piano), Brian May (guitarra), Roger Taylor (batería) y John Deacon (bajo). El grupo destacó por combinar el hard rock y el heavy metal con elementos de ópera rock, pop, música clásica y teatralidad escénica, logrando un sonido distintivo basado en complejas armonías vocales y arreglos instrumentales virtuosos (Blake, 2011).
+      </p>
+      <p class="contenido-recuadro-texto">
+        A lo largo de las décadas de 1970 y 1980 alcanzaron el éxito masivo a nivel internacional gracias a álbumes emblemáticos y giras multitudinarias en estadios. Tras el fallecimiento de Freddie Mercury en noviembre de 1991 a causa de complicaciones derivadas del sida y el posterior retiro de John Deacon en 1997, May y Taylor continuaron manteniendo activo el legado de la banda mediante proyectos especiales y giras internacionales (Sutcliffe, 2010).
+      </p>
+    </aside>
+  </section>
+
+  <section class="galeria-colapsable" id="galeriaColapsable" aria-label="Seis imágenes con descripción colapsable"></section>
+
+  <section class="seccion-canciones" aria-label="Canciones en discos">
+    <div class="franja-canciones"><h2>CANCIONES</h2></div>
+    <div class="estanteria-canciones" id="estanteriaCanciones"></div>
+  </section>
+
+  <section class="seccion-curiosidades" aria-label="Disco y datos curiosos">
+    <button type="button" class="disco-oro" id="btnDiscoOro" aria-label="Cambiar dato curioso"></button>
+
+    <div class="caja-datos-curiosos" id="cajaDatosCuriosos" role="button" tabindex="0" aria-label="Haz clic para ver el siguiente dato curioso">
+      <div class="encabezado-curioso">
+        <h2 class="titulo-curiosos">DATOS CURIOSOS</h2>
+        <span class="contador-curioso" id="contadorCurioso">1 / 5</span>
+      </div>
+      <div id="contenedorCuriosos"></div>
+      <span class="pista-clic">Cambian cada 10s o al hacer clic</span>
+    </div>
+  </section>
+</main>
+
+<div class="overlay-album" id="overlayAlbum" role="dialog" aria-modal="true" aria-labelledby="tituloAlbumModal">
+  <button type="button" class="btn-volver-extra1" id="btnVolverExtra1">Volver</button>
+
+  <div class="escena-flip" id="escenaFlip" role="button" tabindex="0" aria-label="Presiona para girar la imagen y ver información">
+    <div class="tarjeta-flip">
+      <div class="cara-flip cara-frente" id="caraFrente">
+        <span class="pista-girar">Presiona para girar</span>
+      </div>
+      <div class="cara-flip cara-dorso">
+        <h3 id="dorsoTitulo">Detalle</h3>
+        <p id="dorsoTexto"></p>
+        <span class="pista-girar">Presiona de nuevo para ver la imagen</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="titulo-album-modal" id="tituloAlbumModal">TITULO</div>
+</div>
+
+<footer class="pie-pagina">
+  <div class="pie-contenido">
+    <span class="pie-titulo">M.S.W.</span>
+    <p>FABRICIO ISAAC LEON VALENCIA - MUSIC AND SONGS OF THE WORLD</p>
+    <button type="button" class="btn-ir-arriba" id="btnIrArriba">Ir arriba ↑</button>
+  </div>
+</footer>
+
+<template id="tplFilaMenuDiscos">
+  <div class="fila-menu-discos">
+    <a href="index.html" class="btn-menu" aria-label="Volver al Index">
+      <span class="etiqueta-menu">MENÚ</span>
+    </a>
+    <div class="lista-discos">
+      <div class="tarjeta-disco"><a href="pagina1.html" class="disco" aria-label="Disco 1"></a><a href="pagina1.html" class="etiqueta-disco">Principal</a></div>
+      <div class="tarjeta-disco"><a href="pagina2.html" class="disco" aria-label="Disco 2"></a><a href="pagina2.html" class="etiqueta-disco">Contenido</a></div>
+      <div class="tarjeta-disco"><a href="pagina3.html" class="disco" aria-label="Disco 3"></a><a href="pagina3.html" class="etiqueta-disco">Artistas</a></div>
+      <div class="tarjeta-disco"><a href="pagina4.html" class="disco" aria-label="Disco 4"></a><a href="pagina4.html" class="etiqueta-disco">Extras</a></div>
+      <div class="tarjeta-disco"><a href="pagina5.html" class="disco" aria-label="Disco 5"></a><a href="pagina5.html" class="etiqueta-disco">Contacto</a></div>
+    </div>
+  </div>
+</template>
+
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const tpl = $("#tplFilaMenuDiscos");
+const contenedorDiscosArriba = $("#contenedorDiscosArriba");
+const drawerDiscos = $("#drawerDiscos");
+const cabeceraFija = $("#cabeceraFija");
+const navbarArriba = $("#navbarArriba");
+const barraSuperior = $("#barraSuperior");
+const franjaTitulo = $("#franjaTitulo");
+const barraInferior = $("#barraInferior");
+const espaciador = $("#espaciadorCabecera");
+
+contenedorDiscosArriba.appendChild(tpl.content.cloneNode(true));
+drawerDiscos.appendChild(tpl.content.cloneNode(true));
+
+let tokenSlide = 0;
+
+function cambiarSlide(lista, actual, siguiente, refTimer, duracion = 720) {
+  if (!siguiente || siguiente === actual) return refTimer;
+  clearTimeout(refTimer);
+  const tokenActual = ++tokenSlide;
+
+  lista.forEach((el) => {
+    if (el !== actual && el !== siguiente) {
+      el.classList.remove("activo", "cerrando");
+    }
+  });
+
+  if (!actual) {
+    siguiente.classList.remove("cerrando");
+    siguiente.classList.add("activo");
+    return null;
+  }
+
+  actual.classList.remove("activo");
+  actual.classList.add("cerrando");
+
+  return setTimeout(() => {
+    if (tokenActual !== tokenSlide) return;
+    lista.forEach((el) => el.classList.remove("activo", "cerrando"));
+    siguiente.classList.add("activo");
+  }, duracion);
+}
+
+/* Marquee de 5 frases */
+const frasesMarquee = [
+  "«No seré una estrella de rock. Seré una leyenda»",
+  "«El concierto no es una interpretación en vivo de nuestro álbum, es un evento teatral»",
+  "«Me gusta estar rodeado de cosas espléndidas; me dan energía y alimentan mi creatividad»",
+  "«Siempre supe que era una estrella, y ahora el resto del mundo parece estar de acuerdo conmigo»",
+  "«Puedes hacer lo que quieras con mi música, pero nunca me hagas aburrido»"
+];
+const grupoHtml = `<div class="grupo-frases">${frasesMarquee.map((f) => `<span class="frase-extra4">${f}</span>`).join("")}</div>`;
+$("#pistaMarquee").innerHTML = grupoHtml + grupoHtml;
+
+/* 6 imágenes con colapsar (información independiente para cada una) */
+const itemsGaleria = [
+  {
+    etiqueta: "Imagen 1",
+    varImg: "var(--gal-1)",
+    boton: "Se Formó la banda",
+    titulo: "Formación de la alineación clásica (1971)",
+    desc: "Con la incorporación del bajista John Deacon, se consolidó la formación definitiva que permanecería intacta durante veinte años."
+  },
+  {
+    etiqueta: "Imagen 2",
+    varImg: "var(--gal-2)",
+    boton: "Bohemian Rhapsody",
+    titulo: "Lanzamiento de Bohemian Rhapsody (1975)",
+    desc: "Publicaron una pieza sin estribillo de casi seis minutos que fusionó balada, ópera y hard rock, revolucionando los videoclips promocionales."
+  },
+  {
+    etiqueta: "Imagen 3",
+    varImg: "var(--gal-3)",
+    boton: "Sudamérica",
+    titulo: "Conquista de estadios en Sudamérica (1981)",
+    desc: "Hicieron historia al llenar estadios de fútbol en Brasil y Argentina, reuniendo a más de 130 000 espectadores en una sola noche en São Paulo."
+  },
+  {
+    etiqueta: "Imagen 4",
+    varImg: "var(--gal-4)",
+    boton: "Concierto Benefico",
+    titulo: "Actuación en el concierto benéfico Live Aid (1985)",
+    desc: "Ofrecieron una presentación de 20 minutos en el estadio de Wembley considerada por la crítica como la mejor actuación en vivo de la historia del rock."
+  },
+  {
+    etiqueta: "Imagen 5",
+    varImg: "var(--gal-5)",
+    boton: "Ultima Gira",
+    titulo: "Gira Magic Tour y conciertos en Wembley (1986)",
+    desc: "Realizaron su última gira con Freddie Mercury, reuniendo a más de un millón de personas en Europa, incluidos dos llenos totales en Wembley."
+  },
+  {
+    etiqueta: "Imagen 6",
+    varImg: "var(--gal-6)",
+    boton: "Concierto Tributo",
+    titulo: "Concierto Tributo a Freddie Mercury (1992)",
+    desc: "Tras la muerte del vocalista en 1991, los miembros restantes reunieron a grandes estrellas del rock en Wembley para rendirle homenaje y recaudar fondos contra el VIH/sida."
+  }
+];
+
+const galeriaColapsable = $("#galeriaColapsable");
+galeriaColapsable.innerHTML = itemsGaleria.map((item) => `
+  <article class="tarjeta-colapsable">
+    <div class="imagen-galeria" style="--img: ${item.varImg}" role="img" aria-label="${item.etiqueta}"></div>
+    <button type="button" class="btn-colapsar" aria-expanded="false">
+      <span>${item.boton}</span>
+      <span class="icono-colapsar">+</span>
+    </button>
+    <div class="panel-colapsar">
+      <strong>${item.titulo}</strong>
+      <p>${item.desc}</p>
+    </div>
+  </article>
+`).join("");
+
+galeriaColapsable.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-colapsar");
+  if (!btn) return;
+  const tarjeta = btn.closest(".tarjeta-colapsable");
+  const abierto = tarjeta.classList.toggle("abierto");
+  btn.setAttribute("aria-expanded", String(abierto));
+  $(".icono-colapsar", btn).textContent = abierto ? "−" : "+";
+});
+
+/* Modal con tarjeta giratoria 3D */
+const overlayAlbum = $("#overlayAlbum");
+const escenaFlip = $("#escenaFlip");
+const caraFrente = $("#caraFrente");
+const dorsoTitulo = $("#dorsoTitulo");
+const dorsoTexto = $("#dorsoTexto");
+const tituloAlbumModal = $("#tituloAlbumModal");
+
+function abrirModalTarjeta({ titulo, varImg, info }) {
+  escenaFlip.classList.remove("volteada");
+  caraFrente.style.setProperty("--img", varImg);
+  dorsoTitulo.textContent = titulo;
+  dorsoTexto.textContent = info;
+  tituloAlbumModal.textContent = titulo;
+  overlayAlbum.classList.add("abierto");
+}
+
+function cerrarModalTarjeta() {
+  overlayAlbum.classList.remove("abierto");
+  escenaFlip.classList.remove("volteada");
+}
+
+escenaFlip.addEventListener("click", () => escenaFlip.classList.toggle("volteada"));
+escenaFlip.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    escenaFlip.classList.toggle("volteada");
+  }
+});
+$("#btnVolverExtra1").addEventListener("click", cerrarModalTarjeta);
+overlayAlbum.addEventListener("click", (e) => {
+  if (e.target === overlayAlbum) cerrarModalTarjeta();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && overlayAlbum.classList.contains("abierto")) {
+    cerrarModalTarjeta();
+  }
+});
+
+/* 5 Canciones en discos (información independiente para cada uno) */
+const cancionesDisco = [
+  {
+    num: "ALBUN",
+    etiqueta: "A Night at the Opera (1975)",
+    titulo: "Bohemian Rhapsody (1975)",
+    varImg: "var(--cancion-1)",
+    info: "Compuesta por Freddie Mercury, es una obra maestra de casi seis minutos sin estribillo que une cuatro secciones distintas: una introducción coral a capella, una balada al piano, un segmento operístico con complejas superposiciones vocales y una explosión final de hard rock. Su videoclip promocional revolucionó la industria televisiva al sentar las bases del vídeo musical moderno y se mantuvo nueve semanas en el número uno en el Reino Unido."
+  },
+  {
+    num: "ALBUN",
+    etiqueta: "News of the World (1977)",
+    titulo: "We Will Rock You (1977)",
+    varImg: "var(--cancion-2)",
+    info: "Escrita por el guitarrista Brian May con el objetivo deliberado de crear un himno participativo para el público de los estadios. Su estructura minimalista prescinde de instrumentos durante casi toda la canción, basándose exclusivamente en el ritmo de dos pisadas y una palmada (stomp-stomp-clap) acompañado por el canto colectivo, hasta culminar en un explosivo solo de guitarra eléctrica en los últimos treinta segundos."
+  },
+  {
+    num: "ALBUN",
+    etiqueta: "News of the World (1977)",
+    titulo: "We Are the Champions (1977)",
+    varImg: "var(--cancion-3)",
+    info: "Compuesta por Freddie Mercury como una balada épica de rock impulsada por el piano y grandes armonías vocales. Originalmente concebida como una pieza teatral sobre la superación personal frente a la adversidad, se convirtió rápidamente en el himno universal de las celebraciones deportivas en todo el mundo y suele interpretarse en conjunto con We Will Rock You."
+  },
+  {
+    num: "ALBUN",
+    etiqueta: "The Game (1980)",
+    titulo: "Another One Bites the Dust (1980)",
+    varImg: "var(--cancion-4)",
+    info: "Escrita por el bajista John Deacon bajo la fuerte influencia de la música funk y disco de finales de los años setenta. Impulsada por una línea de bajo sincopada y minimalista, se convirtió en el sencillo más vendido de la banda a nivel mundial, alcanzando el número uno en Estados Unidos y demostrando la capacidad del grupo para dominar géneros ajenos al rock tradicional."
+  },
+  {
+    num: "ALBUN",
+    etiqueta: "Jazz (1978)",
+    titulo: "Don't Stop Me Now (1978)",
+    varImg: "var(--cancion-5)",
+    info: "Compuesta por Freddie Mercury, es una pieza enérgica y optimista liderada por el piano, el bajo y la batería, a la que Brian May sumó un breve solo de guitarra cerca del final. La letra expresa una sensación desbordante de euforia, libertad y vitalidad; con el paso de las décadas creció en popularidad hasta convertirse en una de las canciones más escuchadas de Queen en plataformas digitales."
+  }
+];
+
+const estanteriaCanciones = $("#estanteriaCanciones");
+estanteriaCanciones.innerHTML = cancionesDisco.map((item, idx) => `
+  <div class="item-cancion" data-idx="${idx}">
+    <button type="button" class="disco-cancion" style="--img: ${item.varImg}" aria-label="Abrir ${item.titulo}">
+      <span class="franja-numero-cancion">${item.num}</span>
+    </button>
+    <span class="etiqueta-descripcion-cancion">${item.etiqueta}</span>
+  </div>
+`).join("");
+
+estanteriaCanciones.addEventListener("click", (e) => {
+  const el = e.target.closest(".item-cancion");
+  const dato = el && cancionesDisco[Number(el.dataset.idx)];
+  if (dato) abrirModalTarjeta(dato);
+});
+
+/* 5 Datos curiosos */
+const datosCuriosos = [
+  "<strong>El diseño del logotipo:</strong> Freddie Mercury, graduado en diseño gráfico e ilustración, creó el escudo de la banda utilizando los signos zodiacales de sus integrantes: dos leones (Deacon y Taylor), un cangrejo (May) y dos hadas (Mercury).",
+  "<strong>Una púa de moneda:</strong> Brian May no utiliza púas de plástico convencionales para tocar la guitarra, sino una moneda británica de seis peniques antigua porque su borde estriado le permite lograr un sonido más brillante y preciso.",
+  "<strong>La canción compuesta en la bañera:</strong> Freddie Mercury escribió Crazy Little Thing Called Love en apenas diez minutos mientras tomaba un baño de burbujas en un hotel de Múnich, pidiendo que le llevaran un piano al baño para terminar los acordes.",
+  "<strong>El bajo que casi queda fuera:</strong> Another One Bites the Dust, compuesta por John Deacon, estuvo a punto de no incluirse como sencillo hasta que Michael Jackson asistió a un concierto de Queen y convenció a la banda de lanzarla.",
+  "<strong>Gatos como musas:</strong> Freddie Mercury sentía devoción por sus gatos; incluso les llamaba por teléfono durante sus giras y les dedicó su álbum solista Mr. Bad Guy (1985) y la canción Delilah (1991)."
+];
+
+const contenedorCuriosos = $("#contenedorCuriosos");
+contenedorCuriosos.innerHTML = datosCuriosos
+  .map((texto, i) => `<article class="slide-acordeon${i === 0 ? " activo" : ""}"><p>${texto}</p></article>`)
+  .join("");
+
+const slidesCuriosos = $$(".slide-acordeon", contenedorCuriosos);
+const contadorCurioso = $("#contadorCurioso");
+let idxCurioso = 0;
+let timerCurioso = null;
+
+function cambiarDatoCurioso(manual = false) {
+  const actual = slidesCuriosos[idxCurioso];
+  idxCurioso = (idxCurioso + 1) % slidesCuriosos.length;
+  contadorCurioso.textContent = `${idxCurioso + 1} / ${slidesCuriosos.length}`;
+  timerCurioso = cambiarSlide(slidesCuriosos, actual, slidesCuriosos[idxCurioso], timerCurioso);
+  if (manual) reiniciarAutoCurioso();
+}
+
+let intervaloAutoCurioso = null;
+function reiniciarAutoCurioso() {
+  clearInterval(intervaloAutoCurioso);
+  intervaloAutoCurioso = setInterval(() => cambiarDatoCurioso(false), 10000);
+}
+
+const cajaDatosCuriosos = $("#cajaDatosCuriosos");
+cajaDatosCuriosos.addEventListener("click", () => cambiarDatoCurioso(true));
+cajaDatosCuriosos.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    cambiarDatoCurioso(true);
+  }
+});
+$("#btnDiscoOro").addEventListener("click", () => cambiarDatoCurioso(true));
+$("#btnIrArriba").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+reiniciarAutoCurioso();
+
+/* Scroll del navbar */
+const RANGO = 220;
+let rafId = null;
+
+function renderScroll() {
+  rafId = null;
+  const movil = window.innerWidth <= 820;
+  const hIniCab = movil ? 256 : 374;
+  const hFinCab = movil ? 98 : 124;
+  const hIniDiscos = movil ? 104 : 186;
+  const hIniTit = movil ? 66 : 82;
+  const hFinTit = movil ? 74 : 96;
+
+  const y = window.scrollY;
+  const p = Math.min(Math.max(y / RANGO, 0), 1);
+  espaciador.style.height = `${hIniCab - (hIniCab - hFinCab) * p}px`;
+
+  if (p < 1) {
+    document.body.classList.remove("modo-compacto");
+    drawerDiscos.classList.remove("abierto");
+
+    const pDiscos = Math.min(p / 0.65, 1);
+    contenedorDiscosArriba.style.maxHeight = `${hIniDiscos * (1 - pDiscos)}px`;
+    contenedorDiscosArriba.style.opacity = String(1 - pDiscos);
+    contenedorDiscosArriba.style.transform = `translateY(${-18 * pDiscos}px) scale(${1 - 0.06 * pDiscos})`;
+
+    const pBarras = Math.min(p / 0.75, 1);
+    [[barraSuperior, movil ? 26 : 32], [barraInferior, movil ? 18 : 22]].forEach(([el, hIni]) => {
+      el.style.height = `${hIni * (1 - pBarras)}px`;
+      el.style.opacity = String(1 - pBarras);
+      el.style.borderWidth = pBarras > 0.9 ? "0" : "2.5px";
+    });
+
+    navbarArriba.style.gap = `${14 * (1 - pBarras)}px`;
+    franjaTitulo.style.height = `${hIniTit + (hFinTit - hIniTit) * p}px`;
+    navbarArriba.style.opacity = p > 0.82 ? String(1 - ((p - 0.82) / 0.18) * 0.45) : "1";
+  } else {
+    document.body.classList.add("modo-compacto");
+    navbarArriba.style.opacity = "1";
+  }
+}
+
+function onScrollOrResize() {
+  if (!rafId) rafId = requestAnimationFrame(renderScroll);
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-toggle-menu]")) return drawerDiscos.classList.toggle("abierto");
+  if (!cabeceraFija.contains(e.target)) drawerDiscos.classList.remove("abierto");
+});
+
+window.addEventListener("scroll", onScrollOrResize, { passive: true });
+window.addEventListener("resize", onScrollOrResize);
+renderScroll();
+</script>
+</body>
+</html>

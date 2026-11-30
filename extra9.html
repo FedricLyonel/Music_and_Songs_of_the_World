@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RANKIGS</title>
+<style>
+:root {
+  /* Paleta Abyss, Nebula, Pulse */
+  --abyss: #0c0718;
+  --abyss-profundo: #06030d;
+  --abyss-superficie: #180f2e;
+  --nebula: #7a2cff;
+  --nebula-claro: #a36bff;
+  --nebula-oscuro: #4b14a8;
+  --pulse: #ff2a85;
+  --pulse-claro: #ff6eb0;
+  --pulse-oscuro: #bd115c;
+
+  /* 4 Portadas / carátulas de álbumes */
+  --alb-img-1: url("aImagen112.jpg");
+  --alb-img-2: url("aImagen113.jpg");
+  --alb-img-3: url("aImagen114.jpg");
+  --alb-img-4: url("aImagen115.png");
+
+  --fuente: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive, sans-serif;
+  --borde: 3px solid var(--pulse);
+  --sombra: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --sombra-hover: 0 14px 30px rgba(255, 42, 133, 0.34);
+  --grad-nebula: linear-gradient(145deg, var(--nebula-claro) 0%, var(--nebula) 52%, var(--nebula-oscuro) 100%);
+  --grad-pulse: linear-gradient(135deg, var(--pulse-claro) 0%, var(--pulse) 55%, var(--pulse-oscuro) 100%);
+  --ease: cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  font-family: var(--fuente);
+  color: #f4efff;
+  background:
+    radial-gradient(circle at 14% 26%, rgba(255, 42, 133, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 86% 74%, rgba(122, 44, 255, 0.26) 0%, transparent 46%),
+    linear-gradient(180deg, var(--abyss) 0%, var(--abyss-profundo) 100%);
+  overflow-x: hidden;
+}
+
+/* Cabecera fija */
+.cabecera-fija {
+  position: fixed;
+  inset: 0 0 auto 0;
+  background-color: var(--abyss-superficie);
+  border-bottom: var(--borde);
+  padding: 14px 22px;
+  z-index: 1000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.navbar-arriba {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  transition: opacity 0.35s ease;
+}
+
+.barra-superior {
+  width: 100%;
+  height: 32px;
+  background: var(--grad-nebula);
+  border: 2.5px solid var(--pulse);
+  overflow: hidden;
+  animation: aparecerSuave 1.2s ease 0.12s both;
+}
+
+.franja-titulo,
+.franja-titulo-compacto {
+  background: var(--grad-pulse);
+  border: var(--borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.franja-titulo {
+  width: 100%;
+  height: 82px;
+  padding: 8px 20px;
+  animation: aparecerTitulo 1.4s ease 0.35s both;
+}
+
+.franja-titulo-compacto {
+  flex: 1;
+  height: 96px;
+  padding: 8px 18px;
+}
+
+.franja-titulo h1,
+.franja-titulo-compacto span {
+  font-size: clamp(1.55rem, 3.8vw, 3.2rem);
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 var(--abyss-profundo);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  text-align: center;
+}
+
+.franja-titulo h1 { animation: latidoSuave 5.5s ease-in-out infinite 1.8s; }
+
+.barra-inferior {
+  width: 100%;
+  height: 22px;
+  background-color: var(--abyss-profundo);
+  border: 2.5px solid var(--nebula-claro);
+  overflow: hidden;
+  animation: aparecerSuave 1.2s ease 0.55s both;
+}
+
+.contenedor-discos-arriba {
+  width: 100%;
+  max-height: 205px;
+  margin-top: 8px;
+}
+
+.navbar-scroll {
+  display: none;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+body.modo-compacto .navbar-arriba { display: none; }
+body.modo-compacto .navbar-scroll { display: flex; }
+
+/* Menú y discos del navbar (colores originales preservados) */
+.fila-menu-discos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  padding: 10px 8px 8px;
+}
+
+.btn-menu {
+  width: clamp(58px, 12vw, 96px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  background: var(--grad-nebula);
+  border: var(--borde);
+  position: relative;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.45s var(--ease), box-shadow 0.45s ease;
+}
+
+.btn-menu::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 3px double var(--pulse-claro);
+  pointer-events: none;
+}
+
+.btn-menu:hover {
+  z-index: 9999;
+  transform: translateY(-14px) scale(1.08);
+  box-shadow: 0 14px 28px rgba(255, 42, 133, 0.4);
+}
+
+.etiqueta-menu {
+  background-color: var(--pulse);
+  color: #ffffff;
+  font-weight: bold;
+  border: 2px solid var(--abyss-profundo);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+  font-size: clamp(0.62rem, 1.15vw, 0.92rem);
+  padding: clamp(2px, 0.4vw, 5px) clamp(5px, 0.9vw, 12px);
+  transform: rotate(-38deg);
+  user-select: none;
+  line-height: 1.1;
+}
+
+.lista-discos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+  flex-wrap: nowrap;
+}
+
+.tarjeta-disco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  transition: transform 0.45s var(--ease);
+}
+
+.tarjeta-disco:nth-child(1) { z-index: 8; --disco: #ff006e; --delay: 0.08s; }
+.tarjeta-disco:nth-child(2) { z-index: 7; --disco: #ffbe0b; --delay: 0.16s; }
+.tarjeta-disco:nth-child(3) { z-index: 6; --disco: #00f5d4; --delay: 0.24s; }
+.tarjeta-disco:nth-child(4) { z-index: 5; --disco: #3a86ff; --delay: 0.32s; }
+.tarjeta-disco:nth-child(5) { z-index: 4; --disco: #b5179e; --delay: 0.4s; }
+
+.contenedor-discos-arriba .btn-menu { animation: aparecerSubiendoDisco 1.2s var(--ease) 0.65s both; }
+.contenedor-discos-arriba .tarjeta-disco { animation: aparecerSubiendoDisco 1.25s var(--ease) calc(0.75s + var(--delay)) both; }
+
+.tarjeta-disco:hover {
+  z-index: 9999;
+  transform: translateY(-18px) scale(1.12);
+}
+
+.disco {
+  width: clamp(50px, 10vw, 112px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff 0%, #ffffff 9%, #09090f 10%, transparent 11%),
+    radial-gradient(circle, var(--disco) 11%, color-mix(in srgb, var(--disco) 70%, #000) 31%, #09090f 32%),
+    repeating-radial-gradient(
+      circle,
+      color-mix(in srgb, var(--disco) 16%, #0d0d14) 0,
+      color-mix(in srgb, var(--disco) 24%, #181526) 3px,
+      color-mix(in srgb, var(--disco) 10%, #08080e) 6px
+    );
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.45s ease;
+}
+
+.tarjeta-disco:hover .disco { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.75); }
+
+.etiqueta-disco {
+  background-color: var(--abyss-profundo);
+  color: #f4efff;
+  border: 2px solid var(--nebula-claro);
+  font-weight: bold;
+  font-size: clamp(0.58rem, 0.9vw, 0.85rem);
+  padding: 3px clamp(4px, 0.8vw, 12px);
+  text-decoration: none;
+  text-align: center;
+  min-width: clamp(44px, 7vw, 84px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta-disco:hover .etiqueta-disco,
+.tarjeta-disco.activa .etiqueta-disco {
+  background: var(--grad-pulse);
+  color: #ffffff;
+  border-color: var(--pulse-claro);
+  border-bottom-width: 4px;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(255, 42, 133, 0.38);
+}
+
+.drawer-discos {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 100%;
+  padding: 14px 22px 12px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.drawer-discos.abierto { display: block; }
+.drawer-discos.abierto .btn-menu { animation: aparecerSubiendoDisco 0.75s var(--ease) both; }
+.drawer-discos.abierto .tarjeta-disco { animation: aparecerSubiendoDisco 0.8s var(--ease) calc(0.08s + var(--delay)) both; }
+.drawer-discos .btn-menu,
+.drawer-discos .tarjeta-disco { pointer-events: auto; }
+
+/* Contenido principal */
+.espaciador-cabecera { width: 100%; flex-shrink: 0; }
+
+.contenido-pagina {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 64px 28px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+/* Cuatro álbumes en cuadrícula de 2x2 */
+.seccion-albumes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
+  animation: aparecerSuave 0.95s var(--ease) both;
+}
+
+.btn-cuadro-album {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--img, none) center / cover no-repeat, var(--grad-nebula);
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.btn-cuadro-album:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--pulse-claro);
+}
+
+/* Sombreado de toda la pantalla al seleccionar un álbum */
+.overlay-sombreado-pantalla {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 1, 10, 0.82);
+  z-index: 2000;
+  padding: 24px;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.overlay-sombreado-pantalla.activo {
+  display: flex;
+  animation: oscurecerPantalla 0.35s ease both;
+}
+
+/* Opción de volver arriba del todo a la derecha */
+.btn-volver-arriba-derecha {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 2100;
+  background: var(--grad-pulse);
+  color: #ffffff;
+  border: 2.5px solid var(--pulse-claro);
+  padding: 9px 18px;
+  font-family: var(--fuente);
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-volver-arriba-derecha:hover {
+  transform: translateY(-2px);
+  background: var(--grad-nebula);
+  border-color: #ffffff;
+}
+
+/* Disco a la izquierda y lista a la derecha en medio de toda la pantalla */
+.centro-pantalla-disco-lista {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: center;
+  animation: aparecerSuave 0.45s var(--ease) both;
+}
+
+.lado-disco-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background-color: var(--abyss-superficie);
+  border: var(--borde);
+  border-top: 8px solid var(--nebula-claro);
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+}
+
+.vinilo-album-centro {
+  position: relative;
+  width: clamp(165px, 24vw, 265px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff 0%, #ffffff 8%, var(--abyss-profundo) 9%, transparent 10%),
+    repeating-radial-gradient(circle, rgba(255, 110, 176, 0.25) 0, rgba(122, 44, 255, 0.45) 3px, rgba(6, 3, 13, 0.94) 6px),
+    var(--img, none) center / cover no-repeat,
+    var(--grad-pulse);
+  border: 3px solid #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  animation: girarViniloSuave 12s linear infinite;
+}
+
+.vinilo-album-centro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--img, none) center / cover no-repeat;
+  -webkit-mask: radial-gradient(circle, transparent 0 9.5%, #000 10.5% 35%, transparent 36% 100%);
+          mask: radial-gradient(circle, transparent 0 9.5%, #000 10.5% 35%, transparent 36% 100%);
+  pointer-events: none;
+}
+
+.etiqueta-album-centro {
+  background: var(--grad-pulse);
+  color: #ffffff;
+  border: 2px solid var(--abyss-profundo);
+  padding: 5px 14px;
+  font-size: clamp(0.85rem, 1.15vw, 1.05rem);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.lado-lista-centro {
+  background-color: var(--abyss-superficie);
+  border: var(--borde);
+  border-left: 8px solid var(--pulse);
+  padding: clamp(20px, 2.8vw, 30px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lado-lista-centro h2 {
+  color: var(--pulse-claro);
+  font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.lista-canciones-centro {
+  list-style: decimal inside;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+  line-height: 1.5;
+  color: #f4efff;
+}
+
+.lista-canciones-centro li {
+  background-color: var(--abyss-profundo);
+  border: 2px solid var(--nebula);
+  padding: 8px 14px;
+}
+
+/* Disco y Datos curiosos */
+.seccion-curiosidades {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  width: 100%;
+}
+
+.disco-nebula {
+  width: clamp(145px, 20vw, 235px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff 0%, #ffffff 8%, var(--abyss-profundo) 9%, transparent 10%),
+    radial-gradient(circle, var(--pulse-claro) 10%, var(--pulse) 28%, var(--nebula) 35%, var(--abyss-profundo) 36%),
+    repeating-radial-gradient(circle, rgba(255, 110, 176, 0.25) 0, rgba(122, 44, 255, 0.45) 3px, rgba(6, 3, 13, 0.94) 6px);
+  border: var(--borde);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s ease;
+}
+
+.disco-nebula:hover {
+  transform: scale(1.06) rotate(12deg);
+  box-shadow: 0 16px 34px rgba(255, 42, 133, 0.45);
+}
+
+.caja-datos-curiosos {
+  flex: 1;
+  min-height: clamp(210px, 24vw, 265px);
+  background-color: var(--abyss-superficie);
+  border: var(--borde);
+  border-left: 8px solid var(--pulse);
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.caja-datos-curiosos:hover { border-left-color: var(--nebula-claro); }
+
+.encabezado-curioso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo-curiosos {
+  color: var(--pulse-claro);
+  font-size: clamp(1.2rem, 2.3vw, 1.9rem);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.contador-curioso {
+  background: var(--grad-pulse);
+  color: #ffffff;
+  border: 2px solid var(--abyss-profundo);
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.slide-acordeon { display: none; }
+.slide-acordeon.activo { display: block; animation: abrirDerecha 0.95s var(--ease) forwards; }
+.slide-acordeon.cerrando { display: block; pointer-events: none; animation: cerrarIzquierda 0.72s ease-in forwards; }
+.slide-acordeon p { font-size: clamp(0.95rem, 1.35vw, 1.15rem); line-height: 1.7; color: #f4efff; }
+
+.pista-clic {
+  margin-top: 16px;
+  color: var(--nebula-claro);
+  opacity: 0.95;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+/* Pie de página */
+.pie-pagina {
+  width: 100%;
+  background: var(--grad-nebula);
+  border-top: var(--borde);
+  padding: 28px 24px;
+  color: #ffffff;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.pie-contenido {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pie-titulo {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--pulse-claro);
+  text-shadow: 2px 2px 0 var(--abyss-profundo);
+}
+
+.btn-ir-arriba {
+  background: var(--grad-pulse);
+  color: #ffffff;
+  border: 2.5px solid var(--abyss-profundo);
+  padding: 8px 18px;
+  font-family: var(--fuente);
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.btn-ir-arriba:hover { transform: translateY(-3px); }
+
+/* Celulares */
+@media (max-width: 820px) {
+  .cabecera-fija { padding: 12px 10px 10px; }
+  .barra-superior { height: 26px; }
+  .franja-titulo { height: 66px; padding: 6px 12px; }
+  .barra-inferior { height: 18px; }
+  .franja-titulo-compacto { height: 74px; padding: 6px 10px; }
+
+  .fila-menu-discos { justify-content: space-between; gap: 8px; padding: 6px 2px; }
+  .lista-discos { flex: 1; width: 100%; gap: 6px; justify-content: space-between; }
+  .btn-menu::before { inset: 5px; border-width: 2px; }
+  .drawer-discos { padding: 12px 10px 8px; }
+
+  .contenido-pagina { padding: 36px 14px 48px; gap: 32px; }
+
+  .seccion-albumes {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .btn-cuadro-album {
+    aspect-ratio: 1 / 1;
+  }
+
+  .btn-volver-arriba-derecha {
+    top: 12px;
+    right: 12px;
+    padding: 7px 14px;
+  }
+
+  .overlay-sombreado-pantalla {
+    padding: 58px 16px 20px;
+    align-items: center;
+  }
+
+  .centro-pantalla-disco-lista {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .lado-disco-centro {
+    padding: 18px 14px;
+  }
+
+  .vinilo-album-centro {
+    width: 145px;
+  }
+
+  .lado-lista-centro {
+    border-left-width: 6px;
+    padding: 16px 14px;
+  }
+
+  .seccion-curiosidades { gap: 14px; }
+  .disco-nebula { width: 92px; }
+  .caja-datos-curiosos { min-height: 190px; padding: 16px; border-left-width: 6px; }
+
+  .pie-pagina { padding: 22px 14px; }
+  .pie-contenido { flex-direction: column; text-align: center; gap: 14px; }
+}
+
+@keyframes oscurecerPantalla {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes girarViniloSuave {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aparecerSuave {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes aparecerTitulo {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes aparecerSubiendoDisco {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.88); }
+  55% { opacity: 1; transform: translateY(-10px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes latidoSuave {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  50% { transform: rotate(-1.5deg) scale(1.025); }
+}
+
+@keyframes cerrarIzquierda {
+  from { opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  to { opacity: 0; transform: translateX(-52px); clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes abrirDerecha {
+  from { opacity: 0; transform: translateX(-52px); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera-fija" id="cabeceraFija">
+  <div class="navbar-arriba" id="navbarArriba">
+    <div class="barra-superior" id="barraSuperior" aria-hidden="true"></div>
+    <div class="franja-titulo" id="franjaTitulo"><h1>MUSIC AND SONGS OF THE WORLD</h1></div>
+    <div class="barra-inferior" id="barraInferior" aria-hidden="true"></div>
+    <div class="contenedor-discos-arriba" id="contenedorDiscosArriba"></div>
+  </div>
+
+  <div class="navbar-scroll" id="navbarScroll">
+    <button type="button" class="btn-menu" data-toggle-menu aria-label="Abrir o cerrar menú de discos">
+      <span class="etiqueta-menu">MENÚ</span>
+    </button>
+    <div class="franja-titulo-compacto"><span>RANKINGS Y TOPS</span></div>
+  </div>
+
+  <nav class="drawer-discos" id="drawerDiscos" aria-label="Menú desplegable de discos"></nav>
+</header>
+
+<div class="espaciador-cabecera" id="espaciadorCabecera"></div>
+
+<main class="contenido-pagina">
+  <h2><center>"NO ESTOY DEL TODO DE ACUERDO PERO ESTA BIEN..."</center></h2>
+  <section class="seccion-albumes" id="seccionAlbumes" aria-label="Cuatro álbumes">
+    <button type="button" class="btn-cuadro-album" data-album="0" style="--img: var(--alb-img-1)" aria-label="Álbum 1"></button>
+    <button type="button" class="btn-cuadro-album" data-album="1" style="--img: var(--alb-img-2)" aria-label="Álbum 2"></button>
+    <button type="button" class="btn-cuadro-album" data-album="2" style="--img: var(--alb-img-3)" aria-label="Álbum 3"></button>
+    <button type="button" class="btn-cuadro-album" data-album="3" style="--img: var(--alb-img-4)" aria-label="Álbum 4"></button>
+  </section>
+
+  <section class="seccion-curiosidades" aria-label="Disco y datos curiosos">
+    <button type="button" class="disco-nebula" id="btnDiscoNebula" aria-label="Cambiar dato curioso"></button>
+
+    <div class="caja-datos-curiosos" id="cajaDatosCuriosos" role="button" tabindex="0" aria-label="Haz clic para ver el siguiente dato curioso">
+      <div class="encabezado-curioso">
+        <h2 class="titulo-curiosos">DATOS CURIOSOS</h2>
+        <span class="contador-curioso" id="contadorCurioso">1 / 5</span>
+      </div>
+      <div id="contenedorCuriosos"></div>
+      <span class="pista-clic">Cambian cada 10s o al hacer clic</span>
+    </div>
+  </section>
+</main>
+
+<div class="overlay-sombreado-pantalla" id="overlaySombreadoPantalla" role="dialog" aria-modal="true" aria-labelledby="tituloListaCentro">
+  <button type="button" class="btn-volver-arriba-derecha" id="btnVolverArribaDerecha">Volver ×</button>
+
+  <div class="centro-pantalla-disco-lista">
+    <div class="lado-disco-centro">
+      <div class="vinilo-album-centro" id="viniloAlbumCentro" role="img" aria-label="Disco del álbum"></div>
+      <span class="etiqueta-album-centro" id="etiquetaAlbumCentro">Álbum 1</span>
+    </div>
+
+    <div class="lado-lista-centro">
+      <h2 id="tituloListaCentro">Lista — Álbum 1</h2>
+      <ol class="lista-canciones-centro" id="listaCancionesCentro"></ol>
+    </div>
+  </div>
+</div>
+
+<footer class="pie-pagina">
+  <div class="pie-contenido">
+    <span class="pie-titulo">M.S.W.</span>
+    <p>FABRICIO ISAAC LEON VALENCIA - MUSIC AND SONGS OF THE WORLD</p>
+    <button type="button" class="btn-ir-arriba" id="btnIrArriba">Ir arriba ↑</button>
+  </div>
+</footer>
+
+<template id="tplFilaMenuDiscos">
+  <div class="fila-menu-discos">
+    <a href="index.html" class="btn-menu" aria-label="Volver al Index">
+      <span class="etiqueta-menu">MENÚ</span>
+    </a>
+    <div class="lista-discos">
+      <div class="tarjeta-disco" data-pagina="pagina1.html"><a href="pagina1.html" class="disco" aria-label="Disco 1"></a><a href="pagina1.html" class="etiqueta-disco">Principal</a></div>
+      <div class="tarjeta-disco" data-pagina="pagina2.html"><a href="pagina2.html" class="disco" aria-label="Disco 2"></a><a href="pagina2.html" class="etiqueta-disco">Conlección</a></div>
+      <div class="tarjeta-disco" data-pagina="pagina3.html"><a href="pagina3.html" class="disco" aria-label="Disco 3"></a><a href="pagina3.html" class="etiqueta-disco">Artistas</a></div>
+      <div class="tarjeta-disco" data-pagina="pagina4.html"><a href="pagina4.html" class="disco" aria-label="Disco 4"></a><a href="pagina4.html" class="etiqueta-disco">Extras</a></div>
+      <div class="tarjeta-disco" data-pagina="pagina5.html"><a href="pagina5.html" class="disco" aria-label="Disco 5"></a><a href="pagina5.html" class="etiqueta-disco">Contactos</a></div>
+    </div>
+  </div>
+</template>
+
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const tpl = $("#tplFilaMenuDiscos");
+const contenedorDiscosArriba = $("#contenedorDiscosArriba");
+const drawerDiscos = $("#drawerDiscos");
+const cabeceraFija = $("#cabeceraFija");
+const navbarArriba = $("#navbarArriba");
+const barraSuperior = $("#barraSuperior");
+const franjaTitulo = $("#franjaTitulo");
+const barraInferior = $("#barraInferior");
+const espaciador = $("#espaciadorCabecera");
+
+contenedorDiscosArriba.appendChild(tpl.content.cloneNode(true));
+drawerDiscos.appendChild(tpl.content.cloneNode(true));
+
+const paginaActual = (location.pathname.split("/").pop() || "pagina4.html").toLowerCase();
+$$(".tarjeta-disco").forEach((tarjeta) => {
+  const destino = (tarjeta.dataset.pagina || "").toLowerCase();
+  if (destino === paginaActual) {
+    tarjeta.classList.add("activa");
+    const etiqueta = $(".etiqueta-disco", tarjeta);
+    if (etiqueta) etiqueta.setAttribute("aria-current", "page");
+  }
+});
+
+/* 4 Álbumes: al clickear se sombrea toda la pantalla, aparecen disco + lista al medio y botón volver arriba a la derecha */
+const albumesDatos = [
+  {
+    nombre: "Canciones más escuchadas de la historia",
+    varImg: "var(--alb-img-1)",
+    temas: ["Blinding Lights — The Weeknd", "Shape of You — Ed Sheeran", "Starboy — The Weeknd y Daft Punk", "Sweater Weather — The Neighbourhood"]
+  },
+  {
+    nombre: "Grupos más escuchados de la historia",
+    varImg: "var(--alb-img-2)",
+    temas: ["Coldplay", "Imagine Dragons", "BTS", "Queen"]
+  },
+  {
+    nombre: "Artistas más escuchados de la historia",
+    varImg: "var(--alb-img-3)",
+    temas: ["Taylor Swift", "Drake", "Bad Bunny", "The Weeknd"]
+  },
+  {
+    nombre: "Géneros más escuchados de la historia",
+    varImg: "var(--alb-img-4)",
+    temas: ["Pop", "Hip hop / Rap y R&B", "Música latina", "Rock"]
+  }
+];
+
+const cuadrosAlbum = $$(".btn-cuadro-album", $("#seccionAlbumes"));
+const overlaySombreadoPantalla = $("#overlaySombreadoPantalla");
+const btnVolverArribaDerecha = $("#btnVolverArribaDerecha");
+const viniloAlbumCentro = $("#viniloAlbumCentro");
+const etiquetaAlbumCentro = $("#etiquetaAlbumCentro");
+const tituloListaCentro = $("#tituloListaCentro");
+const listaCancionesCentro = $("#listaCancionesCentro");
+
+function cerrarOverlayAlbum() {
+  overlaySombreadoPantalla.classList.remove("activo");
+}
+
+cuadrosAlbum.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.album);
+    const album = albumesDatos[idx];
+    if (!album) return;
+
+    viniloAlbumCentro.style.setProperty("--img", album.varImg);
+    etiquetaAlbumCentro.textContent = album.nombre;
+    tituloListaCentro.textContent = `Lista — ${album.nombre}`;
+    listaCancionesCentro.innerHTML = album.temas.map((tema) => `<li>${tema}</li>`).join("");
+
+    overlaySombreadoPantalla.classList.add("activo");
+  });
+});
+
+btnVolverArribaDerecha.addEventListener("click", cerrarOverlayAlbum);
+overlaySombreadoPantalla.addEventListener("click", (e) => {
+  if (e.target === overlaySombreadoPantalla) cerrarOverlayAlbum();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && overlaySombreadoPantalla.classList.contains("activo")) {
+    cerrarOverlayAlbum();
+  }
+});
+
+function cambiarSlide(lista, actual, siguiente, refTimer, duracion = 720) {
+  if (!siguiente || siguiente === actual) return refTimer;
+  clearTimeout(refTimer);
+  lista.forEach((el) => { if (el !== actual) el.classList.remove("activo", "cerrando"); });
+  if (!actual) return (siguiente.classList.add("activo"), null);
+  actual.classList.remove("activo");
+  actual.classList.add("cerrando");
+  return setTimeout(() => {
+    actual.classList.remove("cerrando");
+    siguiente.classList.add("activo");
+  }, duracion);
+}
+
+/* 5 Datos curiosos */
+const datosCuriosos = [
+  "<strong>El origen de la palabra «karaoke»:</strong> El término proviene del japonés kara (vacío) y oke, abreviatura de ōkesutura (orquesta), es decir, «orquesta vacía» o pista instrumental sin voz principal; se popularizó en Japón a principios de los años setenta.",
+  "<strong>La partitura más larga de la historia:</strong> 40′33″ o las piezas de duración extendida como Organ²/ASLSP (As Slow as Possible) de John Cage en Halberstadt, Alemania, están programadas para durar 639 años en un órgano especialmente construido, cambiando de acorde tras largos periodos de silencio y resonancia continua.",
+  "<strong>Los «huevos de Pascua» o mensajes ocultos en vinilos:</strong> En la era del LP y del sencillo de vinilo, algunos ingenieros de corte e intérpretes grababan mensajes ocultos o surcos bloqueados en el run-out groove (el espacio liso cerca de la etiqueta central), de modo que la aguja quedaba atrapada repitiendo una frase indefinidamente hasta que alguien levantaba el brazo..",
+  "<strong>La escala pentatónica está presente en casi todas las culturas:</strong> Esta escala de cinco notas (como las teclas negras del piano) aparece de forma independiente en tradiciones musicales muy distantes —desde los Andes y África hasta Asia y el blues—, en parte por la consonancia acústica natural de sus intervalos.",
+  "<strong>El primer disco en viajar al espacio exterior:</strong> Las sondas espaciales Voyager 1 y Voyager 2, lanzadas en 1977, llevan a bordo el Golden Record (Disco de Oro), un disco fonográfico chapado en oro que incluye música clásica, blues, percusión y grabaciones tradicionales de distintas culturas como saludo sonoro de la humanidad."
+];
+
+const contenedorCuriosos = $("#contenedorCuriosos");
+contenedorCuriosos.innerHTML = datosCuriosos
+  .map((texto, i) => `<article class="slide-acordeon${i === 0 ? " activo" : ""}"><p>${texto}</p></article>`)
+  .join("");
+
+const slidesCuriosos = $$(".slide-acordeon", contenedorCuriosos);
+const contadorCurioso = $("#contadorCurioso");
+let idxCurioso = 0;
+let timerCurioso = null;
+
+function cambiarDatoCurioso(manual = false) {
+  const actual = slidesCuriosos[idxCurioso];
+  idxCurioso = (idxCurioso + 1) % slidesCuriosos.length;
+  contadorCurioso.textContent = `${idxCurioso + 1} / ${slidesCuriosos.length}`;
+  timerCurioso = cambiarSlide(slidesCuriosos, actual, slidesCuriosos[idxCurioso], timerCurioso);
+  if (manual) reiniciarAutoCurioso();
+}
+
+let intervaloAutoCurioso = null;
+function reiniciarAutoCurioso() {
+  clearInterval(intervaloAutoCurioso);
+  intervaloAutoCurioso = setInterval(() => cambiarDatoCurioso(false), 10000);
+}
+
+$("#cajaDatosCuriosos").addEventListener("click", () => cambiarDatoCurioso(true));
+$("#btnDiscoNebula").addEventListener("click", () => cambiarDatoCurioso(true));
+$("#btnIrArriba").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+reiniciarAutoCurioso();
+
+/* Scroll del navbar */
+const RANGO = 220;
+let rafId = null;
+
+function renderScroll() {
+  rafId = null;
+  const movil = window.innerWidth <= 820;
+  const hIniCab = movil ? 256 : 374;
+  const hFinCab = movil ? 98 : 124;
+  const hIniDiscos = movil ? 104 : 186;
+  const hIniTit = movil ? 66 : 82;
+  const hFinTit = movil ? 74 : 96;
+
+  const y = window.scrollY;
+  const p = Math.min(Math.max(y / RANGO, 0), 1);
+  espaciador.style.height = `${hIniCab - (hIniCab - hFinCab) * p + Math.min(y, RANGO)}px`;
+
+  if (p < 1) {
+    document.body.classList.remove("modo-compacto");
+    drawerDiscos.classList.remove("abierto");
+
+    const pDiscos = Math.min(p / 0.65, 1);
+    contenedorDiscosArriba.style.maxHeight = `${hIniDiscos * (1 - pDiscos)}px`;
+    contenedorDiscosArriba.style.opacity = String(1 - pDiscos);
+    contenedorDiscosArriba.style.transform = `translateY(${-18 * pDiscos}px) scale(${1 - 0.06 * pDiscos})`;
+
+    const pBarras = Math.min(p / 0.75, 1);
+    [[barraSuperior, movil ? 26 : 32], [barraInferior, movil ? 18 : 22]].forEach(([el, hIni]) => {
+      el.style.height = `${hIni * (1 - pBarras)}px`;
+      el.style.opacity = String(1 - pBarras);
+      el.style.borderWidth = pBarras > 0.9 ? "0" : "2.5px";
+    });
+
+    navbarArriba.style.gap = `${14 * (1 - pBarras)}px`;
+    franjaTitulo.style.height = `${hIniTit + (hFinTit - hIniTit) * p}px`;
+    navbarArriba.style.opacity = p > 0.82 ? String(1 - ((p - 0.82) / 0.18) * 0.45) : "1";
+  } else {
+    document.body.classList.add("modo-compacto");
+    navbarArriba.style.opacity = "1";
+  }
+}
+
+function onScrollOrResize() {
+  if (!rafId) rafId = requestAnimationFrame(renderScroll);
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-toggle-menu]")) return drawerDiscos.classList.toggle("abierto");
+  if (!cabeceraFija.contains(e.target)) drawerDiscos.classList.remove("abierto");
+});
+
+window.addEventListener("scroll", onScrollOrResize, { passive: true });
+window.addEventListener("resize", onScrollOrResize);
+renderScroll();
+</script>
+</body>
+</html>
